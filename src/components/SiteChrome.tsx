@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../lib/context'
 import { IconArrowLeft } from './Icons'
+import QuickFlowLogo from './QuickFlowLogo'
 
 const SITE = 'https://vicduarte.com.br'
 
@@ -40,9 +41,12 @@ export function ToolBar() {
   return (
     <div className="qf-bar print:hidden">
       <div className="in">
-        <p className="mono">
-          <a href={`${SITE}/experimentacoes/`}>Experimentações com IA</a> <span aria-hidden="true">/</span> QuickFlow
-        </p>
+        <div className="flex items-center gap-3 flex-wrap">
+          <p className="mono">
+            <a href={`${SITE}/experimentacoes/`}>Experimentações com IA</a> <span aria-hidden="true">/</span>
+          </p>
+          <QuickFlowLogo size={30} />
+        </div>
         <div className="flex items-center gap-3">
           {step !== 'upload' && (
             <button

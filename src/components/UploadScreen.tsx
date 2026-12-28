@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import * as XLSX from 'xlsx'
 import { useApp } from '../lib/context'
 import { autoMapColumns, buildWorkItems, decodeCsvBytes } from '../lib/mapping'
+import QuickFlowLogo from './QuickFlowLogo'
 import { aiPrompt, templateCsv, templateObjects } from '../lib/template'
 import { DEMO_FLOW_POLICY, DEMO_HEADERS, generateDemoRows } from '../lib/demo'
 import { IconBarChart, IconClock, IconLock, IconWarning, IconExternalLink } from './Icons'
@@ -111,11 +112,7 @@ export default function UploadScreen() {
 
         {/* Hero */}
         <div className="mb-8 text-center">
-          <img
-            src="/quickflow/quickflow-logo-dark.png"
-            alt="QuickFlow"
-            className="h-44 object-contain mx-auto mb-2"
-          />
+          <h1 className="mb-3 flex justify-center"><QuickFlowLogo size={88} /></h1>
           <p className="text-lg text-[#BF452A] font-medium mb-4">Métricas de fluxo ágil, sem complicação.</p>
           <p className="text-[#555] text-sm leading-relaxed max-w-xl mx-auto">
             O <strong>QuickFlow</strong> transforma a sua planilha, de qualquer ferramenta, em um dashboard completo de gestão de fluxo —
