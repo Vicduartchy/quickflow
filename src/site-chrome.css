@@ -13,9 +13,9 @@ h1, h2, h3 { letter-spacing: -.025em; font-weight: 800; }
 
 /* cabeçalho */
 header.site { position: sticky; top: 0; z-index: 50; background: rgba(242,242,242,.93); backdrop-filter: blur(10px); box-shadow: 0 1px 0 rgba(9,33,64,.14); color: var(--navy); }
-header.site .in { max-width: 1360px; margin: 0 auto; padding: 20px 48px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-header.site .lg { display: block; height: 46px; width: 196px; flex: none; }
-header.site .lg img { height: 46px; }
+header.site .in { max-width: 1360px; margin: 0 auto; padding: 10px 48px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+header.site .lg { display: block; height: 40px; width: 170px; flex: none; }
+header.site .lg img { height: 40px; }
 header.site nav { display: flex; gap: 30px; align-items: center; font-weight: 500; font-size: 16px; }
 header.site nav a:not(.cta) { white-space: nowrap; position: relative; padding: 6px 0; display: inline-flex; align-items: center; min-height: 44px; }
 header.site nav a:not(.cta)::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--coral); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
@@ -43,7 +43,7 @@ header.site .burger { display: none; background: none; border: 0; color: inherit
 .foot .fb { padding-right: 56px; display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(242,242,242,.2); margin-top: 36px; padding-top: 18px; font-size: 14px; opacity: .8; }
 
 @media (max-width: 1120px) {
-  header.site .in { padding: 14px 20px; }
+  header.site .in { padding: 10px 20px; }
   header.site { backdrop-filter: none; background: rgba(242,242,242,.97); }
   header.site .burger { display: block; }
   header.site nav { position: fixed; inset: 0; background: var(--navy); color: #fff; flex-direction: column; justify-content: center; gap: 26px; font-size: 26px; font-weight: 700; transform: translateY(-100%); transition: transform .45s cubic-bezier(.2,.8,.2,1); }

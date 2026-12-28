@@ -185,7 +185,7 @@ export default function InsightsPanel({ items, groupBy, excludeZeroCT }: Props) 
       <h2 className="font-bold text-[#092140] text-sm mb-3 flex items-center gap-2">
         <IconSearch size={15} className="text-[#BF452A]" /> Insights de Gestão de Fluxo
       </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-3">
         {insights.map((insight, i) => (
           <div
             key={i}
