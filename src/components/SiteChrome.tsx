@@ -30,7 +30,6 @@ export function SiteHeader() {
           </button>
         </div>
       </header>
-      <div className="site-spacer" aria-hidden="true" />
     </>
   )
 }

@@ -90,8 +90,8 @@ export default function DashboardScreen() {
   }
 
   return (
-    <div className="flex min-h-[60vh]">
-      <aside className="w-64 shrink-0 bg-white border-r border-[#F2C5BB] p-5 overflow-y-auto print:hidden">
+    <div className="flex flex-col md:flex-row min-h-[60vh]">
+      <aside className="w-full md:w-64 shrink-0 bg-white border-b md:border-b-0 md:border-r border-[#F2C5BB] p-5 md:overflow-y-auto print:hidden">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-bold text-[#092140]">{t.dashboard.filters}</h2>
           <Button variant="link" size="sm" onClick={resetAll} className="h-auto p-0 text-xs">
