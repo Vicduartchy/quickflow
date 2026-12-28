@@ -271,3 +271,62 @@ describe('computeThroughputMedian', () => {
     expect(isLastPartial).toBe(true)
   })
 })
+
+// ── Apoio ao mapeamento ──────────────────────────────────────────────────────
+
+import { previewValues, dateQuality, suggestCategory, decodeCsvBytes } from './mapping'
+
+describe('previewValues', () => {
+  const rows = [{ a: '' }, { a: 'x' }, { a: 'y' }, { a: 'z' }, { a: 'w' }]
+  it('devolve os primeiros valores não vazios', () => {
+    expect(previewValues(rows, 'a', 3)).toEqual(['x', 'y', 'z'])
+  })
+  it('devolve lista vazia sem coluna', () => {
+    expect(previewValues(rows, null)).toEqual([])
+  })
+})
+
+describe('dateQuality', () => {
+  it('conta valores preenchidos e válidos', () => {
+    const rows = [{ d: '05/01/2026' }, { d: 'abc' }, { d: '' }, { d: '2026-02-10' }]
+    expect(dateQuality(rows, 'd')).toEqual({ filled: 3, valid: 2 })
+  })
+})
+
+describe('suggestCategory', () => {
+  it('reconhece concluídos', () => {
+    for (const s of ['Done', 'Closed', 'Concluído', 'Fechado', 'Resolved']) expect(suggestCategory(s)).toBe('done')
+  })
+  it('reconhece em andamento', () => {
+    for (const s of ['Active', 'In Progress', 'Em andamento', 'Code Review', 'Em teste']) expect(suggestCategory(s)).toBe('wip')
+  })
+  it('reconhece backlog', () => {
+    for (const s of ['Backlog', 'New', 'To Do', 'A fazer', 'Novo']) expect(suggestCategory(s)).toBe('backlog')
+  })
+  it('não classifica o que não reconhece', () => {
+    expect(suggestCategory('Aguardando fornecedor')).toBe('unclassified')
+  })
+})
+
+describe('decodeCsvBytes', () => {
+  const enc = new TextEncoder()
+  it('lê UTF-8 sem BOM com acentos', () => {
+    expect(decodeCsvBytes(enc.encode('Número,Concluído'))).toBe('Número,Concluído')
+  })
+  it('remove o BOM do UTF-8', () => {
+    expect(decodeCsvBytes(new Uint8Array([0xef, 0xbb, 0xbf, ...enc.encode('ID')]))).toBe('ID')
+  })
+  it('lê Windows-1252 (Excel brasileiro)', () => {
+    // "Concluído" em Windows-1252: í = 0xED
+    expect(decodeCsvBytes(new Uint8Array([0x43, 0x6f, 0x6e, 0x63, 0x6c, 0x75, 0xed, 0x64, 0x6f]))).toBe('Concluído')
+  })
+})
+
+describe('autoMapColumns em português', () => {
+  it('reconhece Número, Aberto em e Fechado em', () => {
+    const m = autoMapColumns(['Número', 'Categoria', 'Squad', 'Aberto em', 'Fechado em', 'Fase atual'])
+    expect(m.id).toBe('Número')
+    expect(m.entryDate).toBe('Aberto em')
+    expect(m.exitDate).toBe('Fechado em')
+  })
+})
