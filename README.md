@@ -1,4 +1,6 @@
-# 📊 QuickFlow
+<p align="center"><img src="docs/img/quickflow-logo.png" alt="QuickFlow" width="420"></p>
+
+# QuickFlow
 
 [![Deploy Status](https://img.shields.io/badge/deploy-GitHub%20Pages-222?logo=github)](https://vicduartchy.github.io/quickflow/)
 [![Tests](https://img.shields.io/badge/testes-50%20passing-brightgreen?logo=vitest)](src/lib)
