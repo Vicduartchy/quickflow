@@ -5,6 +5,8 @@ export const translations = {
       subtitle: 'Suporte a CSV e XLSX exportados do Azure DevOps, Jira, Trello e outros.',
       button: 'Selecionar arquivo',
       or: 'ou arraste aqui',
+      demo: 'Testar com dados de exemplo',
+      demoHint: 'Sem planilha à mão? Veja o dashboard com dados fictícios.',
     },
     mapping: {
       title: 'Mapeamento de colunas',
@@ -63,6 +65,8 @@ export const translations = {
       subtitle: 'Supports CSV and XLSX from Azure DevOps, Jira, Trello, and others.',
       button: 'Select file',
       or: 'or drag here',
+      demo: 'Try with sample data',
+      demoHint: 'No spreadsheet at hand? See the dashboard with fictional data.',
     },
     mapping: {
       title: 'Column mapping',

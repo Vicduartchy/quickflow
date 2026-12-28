@@ -44,7 +44,7 @@ function Footer() {
 
         {/* Copyright */}
         <p className="text-[#D99789] text-xs text-center sm:text-right leading-relaxed">
-          © 2026 <a href="https://vicduarte.site/" target="_blank" rel="noopener noreferrer" className="underline hover:text-white transition-colors">Vic Duarte</a>.
+          © 2026 <a href="https://vicduarte.com.br/" target="_blank" rel="noopener noreferrer" className="underline hover:text-white transition-colors">Vic Duarte</a>.
           Todos os direitos reservados.{' '}
           <span className="text-white/40">QuickFlow é uma ferramenta open source e gratuita.</span>
         </p>

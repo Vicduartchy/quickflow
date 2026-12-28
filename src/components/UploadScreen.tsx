@@ -2,12 +2,13 @@ import { useRef, useState } from 'react'
 import * as XLSX from 'xlsx'
 import { useApp } from '../lib/context'
 import { autoMapColumns, buildWorkItems } from '../lib/mapping'
+import { DEMO_FLOW_POLICY, DEMO_HEADERS, generateDemoRows } from '../lib/demo'
 import { IconBarChart, IconClock, IconLock, IconWarning, IconExternalLink } from './Icons'
 import { Button } from './ui/button'
 import { Alert, AlertDescription } from './ui/alert'
 
 export default function UploadScreen() {
-  const { t, setStep, setRawRows, setHeaders, setWorkItems, setMapping } = useApp()
+  const { t, setStep, setRawRows, setHeaders, setWorkItems, setMapping, setFlowPolicy } = useApp()
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -47,6 +48,18 @@ export default function UploadScreen() {
       setLoading(false)
     }
     reader.readAsArrayBuffer(file)
+  }
+
+  function loadDemo() {
+    setError(null)
+    const rows = generateDemoRows()
+    const mapping = autoMapColumns(DEMO_HEADERS)
+    setRawRows(rows)
+    setHeaders(DEMO_HEADERS)
+    setMapping(mapping)
+    setWorkItems(buildWorkItems(rows, mapping))
+    setFlowPolicy(DEMO_FLOW_POLICY)
+    setStep('dashboard')
   }
 
   function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -112,6 +125,12 @@ export default function UploadScreen() {
           <p className="text-[#D99789] text-xs mt-2">.csv, .xlsx</p>
           <input ref={inputRef} type="file" accept=".csv,.xlsx,.xls" className="hidden" onChange={onFileChange} />
         </div>
+        <div className="mt-4 text-center">
+          <p className="text-[#888] text-xs mb-2">{t.upload.demoHint}</p>
+          <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={loadDemo}>
+            {t.upload.demo}
+          </Button>
+        </div>
         {loading && <div className="mt-4 text-center text-[#BF452A] font-medium animate-pulse">Processando arquivo...</div>}
 
         {error && (
@@ -138,7 +157,7 @@ export default function UploadScreen() {
             </p>
           </div>
           <Button asChild size="sm" className="shrink-0 rounded-full">
-            <a href="https://vicduarte.site/" target="_blank" rel="noopener noreferrer">
+            <a href="https://vicduarte.com.br/" target="_blank" rel="noopener noreferrer">
               <span className="flex items-center gap-1.5">Conheça o trabalho <IconExternalLink size={12} /></span>
             </a>
           </Button>
