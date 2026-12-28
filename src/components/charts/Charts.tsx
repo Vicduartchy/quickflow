@@ -7,10 +7,14 @@ import {
 import type { WorkItem, GroupBy } from '../../types'
 import { getPercentile, getGroupKey, getGroupLabel } from '../../lib/mapping'
 import { IconTrophy, IconCircleDot } from '../Icons'
+import { useApp } from '../../lib/context'
 
 interface Props { items: WorkItem[]; agingItems: WorkItem[]; groupBy: GroupBy; excludeZeroCT?: boolean }
 
 const C = { navy: '#092140', terra: '#BF452A', salmon: '#D99789', blush: '#F2C5BB' }
+
+// Dica (tooltip) no mesmo estilo do site: borda rosa, cantos retos
+const TT = { fontSize: 12, borderRadius: 0, border: '1px solid #F2C5BB', boxShadow: '0 2px 0 rgba(9,33,64,.14)', color: '#092140' }
 
 const PALETTE = [
   C.terra, C.navy, C.salmon, '#6B7280', '#10B981', '#8B5CF6', '#F59E0B',
@@ -46,20 +50,21 @@ function Card({
   children: React.ReactNode
 }) {
   const [open, setOpen] = useState(false)
+  const { lang } = useApp()
   return (
     <div className="bg-white rounded-xl border border-[#F2C5BB] shadow-sm p-5 print:break-inside-avoid flex flex-col">
       <div className="flex items-start justify-between mb-1">
         <h3 className="font-bold text-[#092140]">{title}</h3>
         <button
           onClick={() => setOpen(o => !o)}
-          title="Como ler este gráfico"
-          className="ml-2 shrink-0 flex items-center gap-1 px-2 py-1 rounded-full border border-[#D99789] text-[#D99789] hover:bg-[#F2C5BB] hover:text-[#092140] text-xs font-semibold transition-colors"
+          aria-expanded={open}
+          className="ml-2 shrink-0 flex items-center gap-1.5 px-3 min-h-9 rounded-full border border-[#BF452A] text-[#BF452A] hover:bg-[#BF452A] hover:text-white text-xs font-bold transition-colors"
         >
-          <span className="font-bold">?</span>
-          <span className="hidden sm:inline">Como ler</span>
+          <span aria-hidden="true">{open ? '–' : '?'}</span>
+          <span>{lang === 'en-US' ? 'How to read' : 'Como ler'}</span>
         </button>
       </div>
-      <p className="text-[#D99789] text-xs mb-2">{desc}</p>
+      <p className="text-[#8a5a50] text-xs mb-2">{desc}</p>
       {open && (
         <div className="mb-4 bg-[#F9F4F2] border border-[#F2C5BB] rounded-lg px-4 py-3 text-xs text-[#092140] leading-relaxed">
           {explanation}
@@ -80,7 +85,12 @@ function Card({
 }
 
 function Empty({ msg }: { msg?: string }) {
-  return <div className="h-64 flex items-center justify-center text-[#D99789] text-sm">{msg ?? 'Sem dados suficientes.'}</div>
+  return (
+    <div className="h-64 flex flex-col items-center justify-center gap-1 text-center border border-dashed border-[#F2C5BB] text-[#8a5a50] text-sm px-4">
+      <span className="font-semibold text-[#092140]">{msg ?? 'Sem dados suficientes.'}</span>
+      <span className="text-xs">Ajuste os filtros ou confira o mapeamento das colunas.</span>
+    </div>
+  )
 }
 
 // ─── Scatterplot ──────────────────────────────────────────────────────────────
@@ -185,7 +195,7 @@ function ThroughputRunChart({ items, groupBy }: { items: WorkItem[]; groupBy: Gr
             <CartesianGrid strokeDasharray="3 3" stroke={C.blush} />
             <XAxis dataKey="key" tick={{ fontSize: 10, fill: C.salmon }} angle={-30} textAnchor="end" />
             <YAxis tick={{ fontSize: 11, fill: C.salmon }} />
-            <Tooltip formatter={(v) => [v, 'itens']} />
+            <Tooltip contentStyle={TT} formatter={(v) => [v, 'itens']} />
             <Bar dataKey="count" fill={C.terra} radius={[3, 3, 0, 0]}>
               {showLabels && (
                 <LabelList dataKey="count" position="top" style={{ fontSize: 9, fill: C.navy, fontWeight: 600 }} />
@@ -240,7 +250,7 @@ function AgingChart({ items }: { items: WorkItem[] }) {
   const explanation =
     'Mostra os itens que ainda estão em andamento (sem data de conclusão) e há quantos dias cada um está no fluxo, calculado sempre a partir de hoje. ' +
     'O eixo X mostra o status atual; o eixo Y mostra a idade em dias. ' +
-    'Pontos <strong>azuis</strong> estão dentro do normal; <strong>laranja</strong> ultrapassaram o P85 e merecem atenção; <strong>vermelho</strong> ultrapassaram o P95 e são urgentes. ' +
+    'Círculos verdes estão dentro do normal; triângulos laranja ultrapassaram o P85 e merecem atenção; losangos vermelhos ultrapassaram o P95 e são urgentes. ' +
     'Colunas com muitos pontos altos indicam gargalos naquele status.'
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -263,14 +273,14 @@ function AgingChart({ items }: { items: WorkItem[] }) {
   const insight = 'O envelhecimento do WIP (WIP Aging) é a métrica antecedente mais importante do Kanban. Itens na zona laranja ou vermelha estão prestes a estourar o SLA (P85). Discuta-os diariamente na Kanban Meeting: "O que precisamos fazer para mover este item hoje?"'
 
   return (
-    <Card title="Aging Chart" desc="Tempo em andamento dos itens WIP. Cores indicam zona de risco." explanation={explanation} insight={insight}>
+    <Card title="Aging Chart" desc="Tempo em andamento dos itens WIP. Cor e forma indicam a zona de risco." explanation={explanation} insight={insight}>
       {dataWithAge.length === 0 ? <Empty msg="Nenhum item em andamento." /> : (
         <>
           {/* Legenda de zonas */}
           <div className="flex gap-4 mb-3 flex-wrap">
-            <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#10B981] inline-block" /><span className="text-xs text-[#555]">Normal (≤ P85)</span></div>
-            <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B] inline-block" /><span className="text-xs text-[#555]">Atenção (P85–P95)</span></div>
-            <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#EF4444] inline-block" /><span className="text-xs text-[#555]">Crítico (&gt; P95)</span></div>
+            <div className="flex items-center gap-1.5"><span className="text-[#10B981] text-sm leading-none" aria-hidden="true">●</span><span className="text-xs text-[#555]">Normal (≤ P85)</span></div>
+            <div className="flex items-center gap-1.5"><span className="text-[#F59E0B] text-sm leading-none" aria-hidden="true">▲</span><span className="text-xs text-[#555]">Atenção (P85–P95)</span></div>
+            <div className="flex items-center gap-1.5"><span className="text-[#EF4444] text-sm leading-none" aria-hidden="true">◆</span><span className="text-xs text-[#555]">Crítico (&gt; P95)</span></div>
             <div className="ml-auto flex items-center gap-3">
               <span className="text-xs font-semibold" style={{ color: C.salmon }}>P85: {p85}d</span>
               <span className="text-xs font-semibold" style={{ color: C.terra }}>P95: {p95}d</span>
@@ -299,9 +309,9 @@ function AgingChart({ items }: { items: WorkItem[] }) {
                 {/* Pontos normais */}
                 <Scatter data={dataNormal} fill="#10B981" fillOpacity={0.55} r={3} />
                 {/* Pontos de atenção */}
-                <Scatter data={dataWarning} fill="#F59E0B" fillOpacity={0.75} r={4} />
+                <Scatter data={dataWarning} fill="#F59E0B" fillOpacity={0.85} shape="triangle" />
                 {/* Pontos críticos */}
-                <Scatter data={dataCritical} fill="#EF4444" fillOpacity={0.9} r={5} />
+                <Scatter data={dataCritical} fill="#EF4444" fillOpacity={0.95} shape="diamond" />
               </ScatterChart>
             </ResponsiveContainer>
           </div>
@@ -380,7 +390,7 @@ function HistogramChart({ items }: { items: WorkItem[] }) {
             <CartesianGrid strokeDasharray="3 3" stroke={C.blush} />
             <XAxis dataKey="label" tick={{ fontSize: 10, fill: C.salmon }} angle={-30} textAnchor="end" />
             <YAxis tick={{ fontSize: 11, fill: C.salmon }} />
-            <Tooltip formatter={(v) => [v, 'itens']} />
+            <Tooltip contentStyle={TT} formatter={(v) => [v, 'itens']} />
             <Bar dataKey="count" fill={C.navy} radius={[3, 3, 0, 0]}>
               {showLabels && (
                 <LabelList dataKey="count" position="top" style={{ fontSize: 9, fill: C.navy, fontWeight: 600 }} />
@@ -429,7 +439,7 @@ function CFDChart({ items, groupBy }: { items: WorkItem[]; groupBy: GroupBy }) {
             <CartesianGrid strokeDasharray="3 3" stroke={C.blush} />
             <XAxis dataKey="key" tick={{ fontSize: 10, fill: C.salmon }} angle={-30} textAnchor="end" />
             <YAxis tick={{ fontSize: 11, fill: C.salmon }} />
-            <Tooltip contentStyle={{ fontSize: 12 }} />
+            <Tooltip contentStyle={TT} />
             <Legend wrapperStyle={{ fontSize: 11 }} />
             {statuses.map((s, i) => (
               <Area key={s} type="monotone" dataKey={s} stackId="1"
@@ -500,7 +510,7 @@ function BreakdownChart({ items }: { items: WorkItem[] }) {
             <CartesianGrid strokeDasharray="3 3" stroke={C.blush} />
             <XAxis type="number" tick={{ fontSize: 11, fill: C.salmon }} />
             <YAxis type="category" dataKey="status" tick={{ fontSize: 11, fill: C.navy }} width={95} />
-            <Tooltip formatter={(v) => [`${v} itens`, 'Total']} />
+            <Tooltip contentStyle={TT} formatter={(v) => [`${v} itens`, 'Total']} />
             <Bar dataKey="count" radius={[0, 3, 3, 0]}>
               {data.map((_, i) => (
                 <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
@@ -526,7 +536,7 @@ function BreakdownChart({ items }: { items: WorkItem[] }) {
                 <Cell key={i} fill={PALETTE[i % PALETTE.length]} />
               ))}
             </Pie>
-            <Tooltip formatter={(v) => [`${v} itens`, 'Total']} />
+            <Tooltip contentStyle={TT} formatter={(v) => [`${v} itens`, 'Total']} />
           </PieChart>
         </ResponsiveContainer>
       )}

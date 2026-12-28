@@ -89,15 +89,29 @@ export default function DashboardScreen() {
     }
   }
 
+  const [filtersOpen, setFiltersOpen] = useState(false)
+
   return (
     <div className="flex flex-col md:flex-row min-h-[60vh]">
       <aside className="w-full md:w-64 shrink-0 bg-white border-b md:border-b-0 md:border-r border-[#F2C5BB] p-5 md:overflow-y-auto print:hidden">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-bold text-[#092140]">{t.dashboard.filters}</h2>
-          <Button variant="link" size="sm" onClick={resetAll} className="h-auto p-0 text-xs">
-            {t.dashboard.reset}
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button variant="link" size="sm" onClick={resetAll} className="h-auto p-0 text-xs">
+              {t.dashboard.reset}
+            </Button>
+            <button
+              type="button"
+              className="md:hidden text-xs font-bold text-[#BF452A] border border-[#BF452A] px-3 min-h-9"
+              aria-expanded={filtersOpen}
+              aria-controls="filtros-corpo"
+              onClick={() => setFiltersOpen(o => !o)}
+            >
+              {filtersOpen ? t.dashboard.hideFilters : t.dashboard.showFilters}
+            </button>
+          </div>
         </div>
+        <div id="filtros-corpo" className={filtersOpen ? 'block' : 'hidden md:block'}>
         <div className="mb-5">
           <label className="text-xs font-semibold text-[#D99789] uppercase tracking-wide block mb-1">{t.dashboard.from}</label>
           <input type="date" className="w-full border border-[#D99789] rounded px-2 py-1 text-sm text-[#092140]"
@@ -166,6 +180,7 @@ export default function DashboardScreen() {
             </div>
           </div>
         )}
+        </div>
       </aside>
       <main ref={mainRef} className="flex-1 p-6 overflow-y-auto print:w-full print:p-0">
         {hasNoConcluded && (
@@ -175,7 +190,7 @@ export default function DashboardScreen() {
           </Alert>
         )}
         <div className="flex items-center justify-between mb-4 print:hidden">
-          <div />
+          <h2 className="text-xs font-semibold uppercase tracking-[.16em] text-[#BF452A]">{t.dashboard.overview}</h2>
           <Button variant="outline" size="sm" onClick={exportImage} disabled={exporting}>
             <IconDownload size={14} />
             {exporting ? 'Exportando…' : 'Exportar Imagem'}
@@ -205,6 +220,7 @@ export default function DashboardScreen() {
           </Alert>
         )}
         <InsightsPanel items={filteredItems} groupBy={groupBy} excludeZeroCT={excludeZeroCT} />
+        <h2 className="text-xs font-semibold uppercase tracking-[.16em] text-[#BF452A] mb-3 mt-2 print:hidden">{t.dashboard.chartsTitle}</h2>
         <Charts items={filteredItems} agingItems={agingItems} groupBy={groupBy} excludeZeroCT={excludeZeroCT} />
       </main>
     </div>
