@@ -2,17 +2,19 @@ import { useRef, useState } from 'react'
 import * as XLSX from 'xlsx'
 import { useApp } from '../lib/context'
 import { autoMapColumns, buildWorkItems } from '../lib/mapping'
+import { aiPrompt, templateCsv, templateObjects } from '../lib/template'
 import { DEMO_FLOW_POLICY, DEMO_HEADERS, generateDemoRows } from '../lib/demo'
 import { IconBarChart, IconClock, IconLock, IconWarning, IconExternalLink } from './Icons'
 import { Button } from './ui/button'
 import { Alert, AlertDescription } from './ui/alert'
 
 export default function UploadScreen() {
-  const { t, setStep, setRawRows, setHeaders, setWorkItems, setMapping, setFlowPolicy } = useApp()
+  const { t, lang, setStep, setRawRows, setHeaders, setWorkItems, setMapping, setFlowPolicy } = useApp()
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   function processFile(file: File) {
     setError(null)
@@ -62,6 +64,35 @@ export default function UploadScreen() {
     setStep('dashboard')
   }
 
+  function downloadFile(blob: Blob, name: string) {
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = name
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  function downloadTemplateCsv() {
+    downloadFile(new Blob(['\ufeff' + templateCsv(lang)], { type: 'text/csv;charset=utf-8' }), 'quickflow-modelo.csv')
+  }
+
+  function downloadTemplateXlsx() {
+    const wb = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(templateObjects(lang)), 'QuickFlow')
+    XLSX.writeFile(wb, 'quickflow-modelo.xlsx')
+  }
+
+  async function copyPrompt() {
+    try {
+      await navigator.clipboard.writeText(aiPrompt(lang))
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      setError(lang === 'en-US' ? 'Could not copy. Select the text and copy it manually.' : 'Não foi possível copiar. Selecione o texto e copie manualmente.')
+    }
+  }
+
   function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (file) processFile(file)
@@ -87,7 +118,7 @@ export default function UploadScreen() {
           />
           <p className="text-lg text-[#BF452A] font-medium mb-4">Métricas de fluxo ágil, sem complicação.</p>
           <p className="text-[#555] text-sm leading-relaxed max-w-xl mx-auto">
-            O <strong>QuickFlow</strong> transforma sua planilha do Azure DevOps, Jira ou Trello em um dashboard completo de gestão de fluxo —
+            O <strong>QuickFlow</strong> transforma a sua planilha, de qualquer ferramenta, em um dashboard completo de gestão de fluxo —
             com <strong>Cycle Time</strong>, <strong>Throughput</strong>, <strong>Aging WIP</strong> e muito mais.
             Tudo direto no seu navegador, sem cadastro, sem servidor, sem custo.
           </p>
@@ -125,12 +156,41 @@ export default function UploadScreen() {
           <p className="text-[#D99789] text-xs mt-2">.csv, .xlsx</p>
           <input ref={inputRef} type="file" accept=".csv,.xlsx,.xls" className="hidden" onChange={onFileChange} />
         </div>
-        <div className="mt-4 text-center">
-          <p className="text-[#888] text-xs mb-2">{t.upload.demoHint}</p>
-          <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={loadDemo}>
-            {t.upload.demo}
-          </Button>
+        <h2 className="text-base font-semibold text-[#092140] mt-8 mb-3">{t.upload.startTitle}</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="bg-white border border-[#F2C5BB] rounded-xl p-4 shadow-sm flex flex-col">
+            <div className="text-sm font-bold text-[#092140] mb-1">{t.upload.templateTitle}</div>
+            <p className="text-xs text-[#666] leading-snug mb-3 flex-1">{t.upload.templateDesc}</p>
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={downloadTemplateCsv}>{t.upload.templateCsv}</Button>
+              <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={downloadTemplateXlsx}>{t.upload.templateXlsx}</Button>
+            </div>
+          </div>
+          <div className="bg-white border border-[#F2C5BB] rounded-xl p-4 shadow-sm flex flex-col">
+            <div className="text-sm font-bold text-[#092140] mb-1">{t.upload.demoTitle}</div>
+            <p className="text-xs text-[#666] leading-snug mb-3 flex-1">{t.upload.demoHint}</p>
+            <div>
+              <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={loadDemo}>{t.upload.demo}</Button>
+            </div>
+          </div>
         </div>
+
+        <details className="mt-3 bg-white border border-[#F2C5BB] rounded-xl shadow-sm group">
+          <summary className="cursor-pointer select-none px-4 py-3 text-sm font-bold text-[#092140]">{t.upload.aiTitle}</summary>
+          <div className="px-4 pb-4 text-xs text-[#555] leading-relaxed">
+            <p className="mb-3">{t.upload.aiIntro}</p>
+            <ol className="list-decimal pl-5 mb-3 space-y-1">
+              <li>{t.upload.aiStep1}</li>
+              <li>{t.upload.aiStep2}</li>
+              <li>{t.upload.aiStep3}</li>
+            </ol>
+            <pre className="whitespace-pre-wrap bg-[#F2F2F2] border border-[#F2C5BB] rounded-lg p-3 text-[11px] leading-snug max-h-64 overflow-auto mb-2" tabIndex={0}>{aiPrompt(lang)}</pre>
+            <Button type="button" size="sm" className="rounded-full mb-3" onClick={copyPrompt}>{copied ? t.upload.aiCopied : t.upload.aiCopy}</Button>
+            <span role="status" aria-live="polite" className="sr-only">{copied ? t.upload.aiCopied : ''}</span>
+            <p className="text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mb-2">{t.upload.aiPrivacy}</p>
+            <p>{t.upload.aiDirect}</p>
+          </div>
+        </details>
         {loading && <div className="mt-4 text-center text-[#BF452A] font-medium animate-pulse">Processando arquivo...</div>}
 
         {error && (

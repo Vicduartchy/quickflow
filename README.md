@@ -28,7 +28,9 @@ Para qualquer pessoa que acompanhe fluxo de trabalho e precise enxergar métrica
 
 ## ✨ Funcionalidades
 
-- **📁 Upload de dados:** Suporte a arquivos CSV e XLSX diretamente no navegador
+- **📁 Upload de dados:** Suporte a arquivos CSV e XLSX diretamente no navegador, de qualquer ferramenta
+- **🧾 Planilha modelo:** Baixe um modelo genérico (CSV ou XLSX) e preencha com os seus itens
+- **🤖 Prompt de IA:** Prompt pronto (pt-BR e en-US) para uma IA organizar a sua base no formato que o QuickFlow lê
 - **🔍 Mapeamento inteligente:** Detecção automática de colunas do Azure DevOps e Jira
 - **⚙️ Política de fluxo:** Classificação de status em Backlog, WIP e Concluído
 - **📈 Dashboard interativo:** 6 gráficos com filtros por período, equipe, tipo e status
@@ -76,6 +78,8 @@ quickflow/
 │   │   ├── context.tsx           # Estado global com React Context
 │   │   ├── mapping.ts            # Lógica de parsing e cálculo de métricas
 │   │   ├── mapping.test.ts       # 36 testes unitários de mapping
+│   │   ├── template.ts           # Planilha modelo e prompt de IA genéricos
+│   │   ├── template.test.ts      # Testes do modelo e do prompt
 │   │   ├── demo.ts               # Dados de exemplo fictícios
 │   │   ├── demo.test.ts          # Testes dos dados de exemplo
 │   │   ├── storage.ts            # Persistência no localStorage
