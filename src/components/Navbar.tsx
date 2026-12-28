@@ -2,7 +2,7 @@ import { useApp } from '../lib/context'
 import { IconArrowLeft } from './Icons'
 
 export default function Navbar() {
-  const { lang, toggleLang, resetAll, step } = useApp()
+  const { t, lang, toggleLang, resetAll, step } = useApp()
   return (
     <nav className="bg-[#092140] text-white px-6 py-3 flex items-center justify-between shadow">
       <button onClick={resetAll} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
@@ -16,9 +16,9 @@ export default function Navbar() {
       <div className="flex items-center gap-4">
         {step !== 'upload' && (
           <span className="text-[#D99789] text-sm">
-            {step === 'mapping' && '① Mapeamento'}
-            {step === 'policy' && '② Política de Fluxo'}
-            {step === 'dashboard' && '③ Dashboard'}
+            {step === 'mapping' && `② ${t.steps.mapping}`}
+            {step === 'policy' && `③ ${t.steps.policy}`}
+            {step === 'dashboard' && `④ ${t.steps.dashboard}`}
           </span>
         )}
         {step !== 'upload' && (

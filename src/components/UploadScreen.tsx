@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import * as XLSX from 'xlsx'
 import { useApp } from '../lib/context'
-import { autoMapColumns, buildWorkItems } from '../lib/mapping'
+import { autoMapColumns, buildWorkItems, decodeCsvBytes } from '../lib/mapping'
 import { aiPrompt, templateCsv, templateObjects } from '../lib/template'
 import { DEMO_FLOW_POLICY, DEMO_HEADERS, generateDemoRows } from '../lib/demo'
 import { IconBarChart, IconClock, IconLock, IconWarning, IconExternalLink } from './Icons'
@@ -27,7 +27,7 @@ export default function UploadScreen() {
         // XLSX/XLS usam cellDates:true para converter seriais corretamente
         const isCSV = file.name.toLowerCase().endsWith('.csv')
         const wb = isCSV
-          ? XLSX.read(data, { type: 'array', raw: true })
+          ? XLSX.read(decodeCsvBytes(data), { type: 'string', raw: true })
           : XLSX.read(data, { type: 'array', cellDates: true })
         const ws = wb.Sheets[wb.SheetNames[0]]
         const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws, { defval: '', raw: isCSV })

@@ -1,4 +1,4 @@
-import type { WorkItem, ColumnMapping, GroupBy } from '../types'
+import type { WorkItem, ColumnMapping, GroupBy, StatusCategory } from '../types'
 
 export function parseDate(value: unknown): Date | undefined {
   if (!value) return undefined
@@ -89,7 +89,7 @@ const FIELD_PATTERNS: Record<keyof ColumnMapping, Array<{ pattern: RegExp; score
   id: [
     { pattern: /\bid\b/i, score: 3 },
     { pattern: /work.?item.?id|item.?id/i, score: 3 },
-    { pattern: /código|code|number|num/i, score: 1 },
+    { pattern: /código|code|number|num|número|numero|n[ºo°]\b/i, score: 1 },
   ],
   type: [
     { pattern: /work.?item.?type|type|tipo/i, score: 3 },
@@ -101,7 +101,7 @@ const FIELD_PATTERNS: Record<keyof ColumnMapping, Array<{ pattern: RegExp; score
   ],
   entryDate: [
     { pattern: /activate.?date|activated/i, score: 3 },
-    { pattern: /created.?date|criado/i, score: 2 },
+    { pattern: /created.?date|criado|aberto|opened|abertura/i, score: 2 },
     { pattern: /entry|entrada|start|início|begin/i, score: 1 },
   ],
   exitDate: [
@@ -184,4 +184,63 @@ export function computeThroughputMedian(items: WorkItem[], groupBy: GroupBy): { 
   const valuesForMedian = isLastPartial ? withoutLast : allValues
   const sorted = [...valuesForMedian].sort((a, b) => a - b)
   return { median: getPercentile(sorted, 50), isLastPartial }
+}
+
+// ── Apoio ao mapeamento: prévia e qualidade das colunas ──────────────────────
+
+function isEmpty(v: unknown): boolean {
+  return v === null || v === undefined || String(v).trim() === ''
+}
+
+/** Primeiros valores não vazios de uma coluna, para o usuário conferir o mapeamento. */
+export function previewValues(rows: Record<string, unknown>[], column: string | null, n = 3): string[] {
+  if (!column) return []
+  const out: string[] = []
+  for (const row of rows) {
+    const v = row[column]
+    if (isEmpty(v)) continue
+    out.push(v instanceof Date ? v.toISOString().slice(0, 10) : String(v))
+    if (out.length >= n) break
+  }
+  return out
+}
+
+/** Quantos valores não vazios da coluna viram data válida. */
+export function dateQuality(rows: Record<string, unknown>[], column: string | null): { filled: number; valid: number } {
+  if (!column) return { filled: 0, valid: 0 }
+  let filled = 0
+  let valid = 0
+  for (const row of rows) {
+    const v = row[column]
+    if (isEmpty(v)) continue
+    filled++
+    if (parseDate(v)) valid++
+  }
+  return { filled, valid }
+}
+
+// ── Sugestão automática de classificação dos status ──────────────────────────
+
+
+const DONE_RE = /\b(done|closed|resolved|complete|completed|finished|released|delivered|deployed)\b|conclu|fechad|finaliz|entregue|resolvid|encerrad|publicad/i
+const WIP_RE = /active|in[ _-]?progress|progress|doing|develop|review|testing|\btest\b|\bqa\b|blocked|analysis|analyzing|andamento|desenvolv|revis|teste|bloquead|análise|analise|execu|homolog/i
+const BACKLOG_RE = /backlog|\bnew\b|to[ _-]?do|\bopen\b|proposed|planned|refinement|ready|\bnovo\b|a fazer|aberto|planejad|proposto|refinamento|pronto|fila/i
+
+/** Sugere a categoria de um status pelo nome. Retorna 'unclassified' quando não reconhece. */
+export function suggestCategory(status: string): StatusCategory {
+  if (DONE_RE.test(status)) return 'done'
+  if (WIP_RE.test(status)) return 'wip'
+  if (BACKLOG_RE.test(status)) return 'backlog'
+  return 'unclassified'
+}
+
+// ── Leitura de CSV com a codificação certa ───────────────────────────────────
+
+/** Decodifica bytes de CSV: UTF-8 (com ou sem BOM) e, se não for válido, Windows-1252 (Excel brasileiro). */
+export function decodeCsvBytes(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/^\uFEFF/, '')
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes)
+  }
 }
