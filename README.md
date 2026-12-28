@@ -3,26 +3,41 @@
 # QuickFlow
 
 [![Deploy Status](https://img.shields.io/badge/deploy-GitHub%20Pages-222?logo=github)](https://vicduartchy.github.io/quickflow/)
-[![Tests](https://img.shields.io/badge/testes-50%20passing-brightgreen?logo=vitest)](src/lib)
+[![Tests](https://img.shields.io/badge/testes-69%20passing-brightgreen?logo=vitest)](src/lib)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > Ferramenta client-side para análise de métricas de fluxo ágil — sem backend, sem cadastro, seus dados ficam só no seu navegador.
 
 ## 🚀 Sobre o Projeto
 
-O QuickFlow transforma planilhas exportadas do Azure DevOps, Jira ou Trello em dashboards interativos com as principais métricas de fluxo ágil. A análise acontece 100% no navegador, sem envio de dados para nenhum servidor.
+O QuickFlow transforma planilhas exportadas de qualquer ferramenta (Azure DevOps, Jira, Trello, planilhas próprias e outras) em dashboards interativos com as principais métricas de fluxo ágil. A análise acontece 100% no navegador, sem envio de dados para nenhum servidor.
 
-**🌐 Acesse:** [vicduartchy.github.io/quickflow](https://vicduartchy.github.io/quickflow/)
+**🌐 Acesse:** [vicduarte.com.br/quickflow](https://vicduarte.com.br/quickflow/)
 
 ![Dashboard do QuickFlow com dados de exemplo](docs/img/dashboard.jpg)
 
 ## ⚡ Experimente em 1 minuto
 
-1. Abra o [QuickFlow](https://vicduartchy.github.io/quickflow/).
+1. Abra o [QuickFlow](https://vicduarte.com.br/quickflow/).
 2. Clique em **Testar com dados de exemplo** (dados fictícios, não precisa de planilha).
 3. Veja o dashboard completo. Depois, importe a sua própria planilha CSV ou XLSX.
 
 ![Gráficos de Cycle Time, Throughput e Aging](docs/img/graficos.jpg)
+
+## 🧭 Como funciona, em 4 passos
+
+1. **Importe:** suba o seu CSV ou XLSX, baixe a planilha modelo ou veja os dados de exemplo.
+2. **Mapeie:** confirme quais colunas são ID, tipo, time, datas e status. O QuickFlow sugere sozinho e mostra exemplos de cada coluna.
+3. **Classifique:** os status são sugeridos pelo nome (Backlog, WIP, Concluído) e você ajusta o que precisar.
+4. **Analise:** dashboard com filtros, insights e gráficos, com explicação de como ler cada um.
+
+![Tela de entrada com planilha modelo e dados de exemplo](docs/img/entrada.jpg)
+
+### Sem planilha pronta? Use uma IA
+
+A tela de entrada traz um **prompt genérico** (pt-BR e en-US) para qualquer base de qualquer ferramenta. Copie o prompt, cole na IA de sua preferência junto com a sua base e salve a resposta como `.csv`. Antes de colar dados em uma IA pública, confira as regras da sua empresa e remova nomes e informações sigilosas.
+
+![Bloco Prepare sua base com IA](docs/img/prompt-ia.jpg)
 
 ## 👥 Para quem é
 
@@ -33,13 +48,13 @@ Para qualquer pessoa que acompanhe fluxo de trabalho e precise enxergar métrica
 - **📁 Upload de dados:** Suporte a arquivos CSV e XLSX diretamente no navegador, de qualquer ferramenta
 - **🧾 Planilha modelo:** Baixe um modelo genérico (CSV ou XLSX) e preencha com os seus itens
 - **🤖 Prompt de IA:** Prompt pronto (pt-BR e en-US) para uma IA organizar a sua base no formato que o QuickFlow lê
-- **🔍 Mapeamento inteligente:** Detecção automática de colunas do Azure DevOps e Jira
-- **⚙️ Política de fluxo:** Classificação de status em Backlog, WIP e Concluído
+- **🔍 Mapeamento guiado:** Detecção automática de colunas (inclusive em português), com exemplos de valores e aviso de datas inválidas
+- **⚙️ Política de fluxo:** Status sugeridos automaticamente em Backlog, WIP e Concluído, com ajuste manual
 - **📈 Dashboard interativo:** 6 gráficos com filtros por período, equipe, tipo e status
 - **💡 Insights automáticos:** Alertas gerados a partir dos dados do Kanban
 - **🌐 Bilíngue:** Interface em Português (pt-BR) e Inglês (en-US)
 - **📸 Exportação:** Download do dashboard como imagem via html2canvas
-- **🔒 Privacidade total:** Nenhum dado sai do seu navegador (localStorage)
+- **🔒 Privacidade:** Os dados da sua planilha nunca saem do navegador (localStorage). Em vicduarte.com.br o site apenas conta visitas, sem cookies, pelo Vercel Web Analytics
 
 ## 📈 Métricas e Gráficos
 
@@ -62,7 +77,7 @@ Para qualquer pessoa que acompanhe fluxo de trabalho e precise enxergar métrica
 - **Gráficos:** Recharts 3
 - **Leitura de planilhas:** SheetJS (xlsx)
 - **Exportação de imagem:** html2canvas
-- **Testes:** Vitest 4 (50 testes unitários)
+- **Testes:** Vitest 4 (69 testes unitários)
 - **Deploy:** GitHub Pages via GitHub Actions
 
 ## 📁 Estrutura do Projeto
@@ -79,7 +94,7 @@ quickflow/
 │   ├── lib/
 │   │   ├── context.tsx           # Estado global com React Context
 │   │   ├── mapping.ts            # Lógica de parsing e cálculo de métricas
-│   │   ├── mapping.test.ts       # 36 testes unitários de mapping
+│   │   ├── mapping.test.ts       # Testes unitários de mapping
 │   │   ├── template.ts           # Planilha modelo e prompt de IA genéricos
 │   │   ├── template.test.ts      # Testes do modelo e do prompt
 │   │   ├── demo.ts               # Dados de exemplo fictícios
@@ -87,7 +102,7 @@ quickflow/
 │   │   ├── storage.ts            # Persistência no localStorage
 │   │   └── storage.test.ts       # 9 testes unitários de storage
 │   └── components/
-│       ├── Navbar.tsx            # Barra de navegação
+│       ├── SiteChrome.tsx        # Cabeçalho, faixa da ferramenta e rodapé do site
 │       ├── UploadScreen.tsx      # Tela 1 — upload do arquivo
 │       ├── MappingScreen.tsx     # Tela 2 — mapeamento de colunas
 │       ├── PolicyScreen.tsx      # Tela 3 — política de fluxo
@@ -131,7 +146,7 @@ Acesse: `http://localhost:5173`
 ## 🧪 Testes
 
 ```bash
-# Rodar todos os testes (50 testes)
+# Rodar todos os testes (69 testes)
 npm test
 
 # Modo watch (reexecuta ao salvar)
