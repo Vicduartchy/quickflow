@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev          # dev server at http://localhost:5173/quickflow/
 npm run build        # TypeScript check + Vite production build
 npm run lint         # ESLint
-npm test             # Vitest (45 tests, run once)
+npm test             # Vitest (69 tests, run once)
 npm run test:watch   # Vitest in watch mode
 npm run test:coverage
 
