@@ -1,7 +1,7 @@
 # 📊 QuickFlow
 
 [![Deploy Status](https://img.shields.io/badge/deploy-GitHub%20Pages-222?logo=github)](https://vicduartchy.github.io/quickflow/)
-[![Tests](https://img.shields.io/badge/testes-45%20passing-brightgreen?logo=vitest)](src/lib)
+[![Tests](https://img.shields.io/badge/testes-50%20passing-brightgreen?logo=vitest)](src/lib)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > Ferramenta client-side para análise de métricas de fluxo ágil — sem backend, sem cadastro, seus dados ficam só no seu navegador.
@@ -11,6 +11,20 @@
 O QuickFlow transforma planilhas exportadas do Azure DevOps, Jira ou Trello em dashboards interativos com as principais métricas de fluxo ágil. A análise acontece 100% no navegador, sem envio de dados para nenhum servidor.
 
 **🌐 Acesse:** [vicduartchy.github.io/quickflow](https://vicduartchy.github.io/quickflow/)
+
+![Dashboard do QuickFlow com dados de exemplo](docs/img/dashboard.jpg)
+
+## ⚡ Experimente em 1 minuto
+
+1. Abra o [QuickFlow](https://vicduartchy.github.io/quickflow/).
+2. Clique em **Testar com dados de exemplo** (dados fictícios, não precisa de planilha).
+3. Veja o dashboard completo. Depois, importe a sua própria planilha CSV ou XLSX.
+
+![Gráficos de Cycle Time, Throughput e Aging](docs/img/graficos.jpg)
+
+## 👥 Para quem é
+
+Para qualquer pessoa que acompanhe fluxo de trabalho e precise enxergar métricas de projetos e times de forma fácil e gratuita: líderes de equipe, Scrum Masters, Agile Coaches, gerentes de projeto e times de Kanban. Não precisa de conta, instalação nem servidor.
 
 ## ✨ Funcionalidades
 
@@ -44,7 +58,7 @@ O QuickFlow transforma planilhas exportadas do Azure DevOps, Jira ou Trello em d
 - **Gráficos:** Recharts 3
 - **Leitura de planilhas:** SheetJS (xlsx)
 - **Exportação de imagem:** html2canvas
-- **Testes:** Vitest 4 (45 testes unitários)
+- **Testes:** Vitest 4 (50 testes unitários)
 - **Deploy:** GitHub Pages via GitHub Actions
 
 ## 📁 Estrutura do Projeto
@@ -62,6 +76,8 @@ quickflow/
 │   │   ├── context.tsx           # Estado global com React Context
 │   │   ├── mapping.ts            # Lógica de parsing e cálculo de métricas
 │   │   ├── mapping.test.ts       # 36 testes unitários de mapping
+│   │   ├── demo.ts               # Dados de exemplo fictícios
+│   │   ├── demo.test.ts          # Testes dos dados de exemplo
 │   │   ├── storage.ts            # Persistência no localStorage
 │   │   └── storage.test.ts       # 9 testes unitários de storage
 │   └── components/
@@ -109,7 +125,7 @@ Acesse: `http://localhost:5173`
 ## 🧪 Testes
 
 ```bash
-# Rodar todos os testes (45 testes)
+# Rodar todos os testes (50 testes)
 npm test
 
 # Modo watch (reexecuta ao salvar)
@@ -141,9 +157,17 @@ Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para ma
 ### 🔗 Conecte-se
 
 - **LinkedIn:** [Vic Duarte](https://www.linkedin.com/in/vic-duarte/)
-- **Site:** [vicduarte.site](https://vicduarte.site)
+- **Site:** [vicduarte.com.br](https://vicduarte.com.br)
 - **E-mail:** victoriaduarte.s@gmail.com
 
 ---
 
 **Desenvolvido com 💙 por Vic Duarte**
+
+## 🤝 Como contribuir
+
+Contribuições são bem-vindas: abra uma *issue* com a ideia ou o problema, ou envie um *pull request* com os testes passando (`npm test`). Ao contribuir, você concorda que o código segue a licença MIT.
+
+## 📄 Licença
+
+[MIT](LICENSE) © Vic Duarte
