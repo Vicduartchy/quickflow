@@ -68,6 +68,10 @@ export const translations = {
     dashboard: {
       title: 'Dashboard',
       filters: 'Filtros',
+      showFilters: 'Mostrar filtros',
+      hideFilters: 'Ocultar filtros',
+      overview: 'Visão geral',
+      chartsTitle: 'Gráficos do fluxo',
       from: 'De',
       to: 'Até',
       groupBy: 'Agrupar por',
@@ -160,6 +164,10 @@ export const translations = {
     dashboard: {
       title: 'Dashboard',
       filters: 'Filters',
+      showFilters: 'Show filters',
+      hideFilters: 'Hide filters',
+      overview: 'Overview',
+      chartsTitle: 'Flow charts',
       from: 'From',
       to: 'To',
       groupBy: 'Group by',
